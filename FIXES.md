@@ -51,3 +51,11 @@ the host must be a plain DNS name. The same helper guards filing and
 verification. Regression tests: `python3 test_url_validation.py`
 (covers the steward's exact URL, the `bnpb.go.id` variant, lookalike
 hosts, and legitimate official/subdomain/port URLs).
+
+Corrected deployment (Dec 14, 2026):
+
+- Contract: `0xbDB81CFE8386ca3729517b362DADe16A7Ec72edd` (Studionet)
+- Deploy transaction: `0xee4c0be8c5279c6f62c56aefbaae2cfbe1334cb1546982d209c86f96b8921c13`
+- Deployer (owner): `0x0d1e8B737614bCb563A4BaB329bC257D200B42B4`
+- `gen_getContractCode` output diffed against the committed
+  `flood_guard_v2.py`: identical (verbatim).
