@@ -59,3 +59,10 @@ Corrected deployment (Dec 14, 2026):
 - Deployer (owner): `0x0d1e8B737614bCb563A4BaB329bC257D200B42B4`
 - `gen_getContractCode` output diffed against the committed
   `flood_guard_v2.py`: identical (verbatim).
+- On-chain negative test (Dec 14, 2026): `open_policy` tx
+  `0xff94c47ec50e6f2002f3ca1639ef8b0981d6c2a57c04c5cf746bb82cc8340953`
+  created `policy-1`; `file_claim` with
+  `https://bmkg.go.id:443@attacker.example/report` was rejected
+  (tx `0x1ef44a1cdcf717b10a75c24068137a004fc703b217e9a6834eb209a8300a98cf`,
+  "Evidence URL must be an official BMKG/BNPB page") and the policy
+  stayed `ACTIVE` with its claim slot free.
