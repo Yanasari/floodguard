@@ -34,3 +34,20 @@ Demo policy `policy-3` (holder `0x0d1e8B737614bCb563A4BaB329bC257D200B42B4`, Gam
 
 - The v1 demo used event date 2026-11-25, but the BMKG feed is a 3-day forecast and no longer covers that date, so the demo event date is 2026-12-09; 2026-11-25 is reused as the out-of-coverage date in the negative tests.
 - The holder address is stored in its checksummed form. The contract compares the holder with the sender address as a case-sensitive string, and the chain reports the sender checksummed; a policy opened with the lowercase form of the holder address cannot be claimed by its holder (observed on `policy-1`: the first non-official-URL attempt, `0x4a4810e3ef4111af35096a6e523df0cb9662e30cdbfaadd42e330c816d47f5bc`, was rejected at the holder check for this reason). The demo therefore uses `policy-3`, whose holder is stored checksummed. A future revision could compare addresses case-insensitively.
+
+## 4. Evidence URL userinfo bypass (steward rejection, Dec 13, 2026)
+
+The Dec 7 evidence check parsed the host by cutting at the first `:`,
+so `https://bmkg.go.id:443@attacker.example/report` passed the
+official-domain check even though its actual hostname is
+`attacker.example`. Both `file_claim` and `verify_claim` reused that
+check.
+
+Corrected in `flood_guard_v2.py`: `_evidence_host` now parses the
+actual HTTPS authority strictly and rejects user information outright
+(any `@` in the authority), so an official name before `@` cannot
+authorize a different host. Ports must be numeric and in range, and
+the host must be a plain DNS name. The same helper guards filing and
+verification. Regression tests: `python3 test_url_validation.py`
+(covers the steward's exact URL, the `bnpb.go.id` variant, lookalike
+hosts, and legitimate official/subdomain/port URLs).

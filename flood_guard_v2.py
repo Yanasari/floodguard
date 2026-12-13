@@ -83,15 +83,46 @@ class FloodGuard(gl.Contract):
         return str(gl.message.sender_address)
 
     def _evidence_host(self, url: str) -> str:
-        rest = url.split("://", 1)[-1] if "://" in url else url
-        host = rest.split("/", 1)[0]
-        host = host.split(":", 1)[0]
-        return host.lower()
+        # Parse the authority (host[:port]) of an https URL strictly.
+        # User information ("https://bmkg.go.id:443@evil.example/") is
+        # rejected outright: the text before "@" is not the host, and
+        # accepting it would let an official name authorize a different
+        # host. Returns "" for anything that is not a plain DNS host
+        # with an optional numeric port.
+        if not url.lower().startswith("https://"):
+            return ""
+        if any(ord(c) <= 32 or c == "\\" for c in url):
+            return ""
+        authority = url[len("https://"):]
+        for delimiter in "/?#":
+            authority = authority.split(delimiter, 1)[0]
+        if authority == "" or "@" in authority:
+            return ""
+        host = authority
+        if ":" in authority:
+            host, _, port = authority.rpartition(":")
+            if not port.isdigit() or not (1 <= int(port) <= 65535):
+                return ""
+        host = host.lower()
+        if host.endswith("."):
+            host = host[:-1]
+        if host == "" or len(host) > 253:
+            return ""
+        for label in host.split("."):
+            if (
+                label == ""
+                or len(label) > 63
+                or label.startswith("-")
+                or label.endswith("-")
+                or not all(c.isascii() and (c.isalnum() or c == "-") for c in label)
+            ):
+                return ""
+        return host
 
     def _is_official_evidence_url(self, url: str) -> bool:
-        if not url.lower().startswith("https://"):
-            return False
         host = self._evidence_host(url)
+        if host == "":
+            return False
         for domain in self.OFFICIAL_EVIDENCE_DOMAINS:
             if host == domain or host.endswith("." + domain):
                 return True
